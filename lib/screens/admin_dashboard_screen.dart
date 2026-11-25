@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/produk_model.dart';
 import '../models/user_model.dart';
 import 'login_screen.dart';
+import 'pesanan_saya_screen.dart';
 import 'riwayat_screen.dart';
 
 class _OpsiGambar {
@@ -27,10 +28,7 @@ class _StatMetode {
   final String metode;
   final int jumlahTransaksi;
 
-  const _StatMetode({
-    required this.metode,
-    required this.jumlahTransaksi,
-  });
+  const _StatMetode({required this.metode, required this.jumlahTransaksi});
 }
 
 class HalamanAdminDashboard extends StatefulWidget {
@@ -105,11 +103,7 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
           rekap[indexAda].totalPendapatan += subtotal;
         } else {
           rekap.add(
-            _StatProduk(
-              nama: nama,
-              qtyTerjual: qty,
-              totalPendapatan: subtotal,
-            ),
+            _StatProduk(nama: nama, qtyTerjual: qty, totalPendapatan: subtotal),
           );
         }
       }
@@ -121,7 +115,7 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
 
   // Menghitung distribusi metode pembayaran pelanggan
   List<_StatMetode> get _statistikMetodeBayar {
-    const daftarMetode = ['Tunai', 'QRIS', 'Transfer Bank'];
+    const daftarMetode = ['Transfer Bank', 'QRIS', 'COD (Bayar di Tempat)'];
     final List<_StatMetode> hasil = [];
 
     for (final metode in daftarMetode) {
@@ -133,6 +127,14 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
 
     hasil.sort((a, b) => b.jumlahTransaksi.compareTo(a.jumlahTransaksi));
     return hasil;
+  }
+
+  Future<void> _bukaKelolaPesanan() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const HalamanPesananSaya()),
+    );
+    setState(() {});
   }
 
   void _logout() {
@@ -552,6 +554,113 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
     );
   }
 
+  // Kartu Akses Cepat ACC Pengiriman & Verifikasi Pembayaran
+  Widget _buatBannerKelolaPesanan() {
+    final aktif = jumlahPesananAktif;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      color: Colors.white,
+      elevation: 1.5,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: aktif > 0 ? const Color(0xFFD4AF37) : Colors.grey.shade200,
+          width: aktif > 0 ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: _bukaKelolaPesanan,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.local_shipping_rounded,
+                  color: Color(0xFF064E3B),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'Kelola & ACC Pesanan Pelanggan',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: Color(0xFF064E3B),
+                          ),
+                        ),
+                        if (aktif > 0) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFD4AF37),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '$aktif Aktif',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      aktif > 0
+                          ? 'Ada $aktif pesanan menunggu ACC pembayaran, pengiriman kurir, atau konfirmasi sampai.'
+                          : 'Lihat semua riwayat pengiriman & pesanan yang dibatalkan.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _bukaKelolaPesanan,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF064E3B),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  'Buka',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buatPanelAnalisis(bool isDesktop) {
     final topProduk = _produkTerlaris;
     final statMetode = _statistikMetodeBayar;
@@ -753,9 +862,9 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
           final persen = (rasio * 100).round();
           final warnaMetode = item.metode == 'QRIS'
               ? const Color(0xFF064E3B)
-              : (item.metode == 'Tunai'
-                    ? const Color(0xFFB45309)
-                    : const Color(0xFF0F766E));
+              : (item.metode == 'Transfer Bank'
+                    ? const Color(0xFF0F766E)
+                    : const Color(0xFFB45309));
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -977,6 +1086,36 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
           ],
         ),
         actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.local_shipping_outlined),
+                tooltip: 'Kelola & ACC Pengiriman',
+                onPressed: _bukaKelolaPesanan,
+              ),
+              if (jumlahPesananAktif > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFD4AF37),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$jumlahPesananAktif',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.people_alt_outlined),
             tooltip: 'Daftar Akun Pengguna',
@@ -988,9 +1127,7 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
             onPressed: () async {
               await Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const HalamanRiwayat(),
-                ),
+                MaterialPageRoute(builder: (context) => const HalamanRiwayat()),
               );
               setState(() {});
             },
@@ -1179,7 +1316,7 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
             ),
           ),
 
-          // Konten Utama: Panel Analisis Toko + Daftar Inventaris Produk
+          // Konten Utama: Pintasan ACC Pesanan + Panel Analisis + Inventaris Produk
           Expanded(
             child: Center(
               child: ConstrainedBox(
@@ -1187,6 +1324,7 @@ class _HalamanAdminDashboardState extends State<HalamanAdminDashboard> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 84),
                   children: [
+                    _buatBannerKelolaPesanan(),
                     _buatPanelAnalisis(isDesktop),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10, left: 2),
