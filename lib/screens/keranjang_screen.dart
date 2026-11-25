@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/produk_model.dart';
+import '../models/user_model.dart';
+import 'riwayat_screen.dart';
 
 class HalamanKeranjang extends StatefulWidget {
   final Map<String, int> keranjang;
@@ -17,6 +19,15 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   String _metodeBayar = 'Tunai';
 
   final List<String> _opsiPembayaran = ['Tunai', 'QRIS', 'Transfer Bank'];
+
+  @override
+  void initState() {
+    super.initState();
+    // Otomatis isi nama pelanggan dari akun yang sedang login
+    if (currentUser != null) {
+      _namaController.text = currentUser!.nama;
+    }
+  }
 
   @override
   void dispose() {
@@ -96,8 +107,12 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
         ? 'Pelanggan Umum'
         : _namaController.text.trim();
 
+    final now = DateTime.now();
     final kodeTransaksi =
-        'KB-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+        'KB-${now.millisecondsSinceEpoch.toString().substring(7)}';
+    final waktuTransaksi =
+        '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year} '
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
     final ringkasanItem = items.map((p) {
       final qty = widget.keranjang[p.id] ?? 0;
@@ -108,6 +123,23 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
         'subtotal': p.harga * qty,
       };
     }).toList();
+
+    // Kurangi stok produk sesuai jumlah pembelian
+    for (final p in items) {
+      final qty = widget.keranjang[p.id] ?? 0;
+      p.stok = (p.stok - qty).clamp(0, 9999);
+    }
+
+    // Simpan transaksi ke riwayat agar terbaca di Dashboard Admin
+    daftarRiwayatTransaksi.add({
+      'kode': kodeTransaksi,
+      'waktu': waktuTransaksi,
+      'pelanggan': namaPelanggan,
+      'metode': _metodeBayar,
+      'items': ringkasanItem,
+      'diskon': 0,
+      'total': total,
+    });
 
     setState(() {
       widget.keranjang.clear();
@@ -407,7 +439,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                       TextField(
                         controller: _namaController,
                         decoration: InputDecoration(
-                          labelText: 'Nama Pelanggan (Opsional)',
+                          labelText: 'Nama Pelanggan',
                           hintText: 'Contoh: Ibu Siti',
                           prefixIcon: const Icon(Icons.person_outline),
                           border: OutlineInputBorder(

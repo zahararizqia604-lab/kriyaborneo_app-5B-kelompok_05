@@ -3,7 +3,7 @@ class Produk {
   final String nama;
   final String kategori;
   final int harga;
-  final int stok;
+  int stok;
   final String gambar;
   final String deskripsi;
 
@@ -35,7 +35,8 @@ final List<Produk> daftarProduk = [
     harga: 275000,
     stok: 10,
     gambar: 'assets/images/sasirangan_alam.png',
-    deskripsi: 'Kain katun satin motif tradisional Kalimantan Selatan dengan pewarna alami kulit kayu ulin dan indigo. Panjang 2 meter.',
+    deskripsi:
+        'Kain katun satin motif tradisional Kalimantan Selatan dengan pewarna alami kulit kayu ulin dan indigo. Panjang 2 meter.',
   ),
   Produk(
     id: 'KB02',
@@ -44,7 +45,8 @@ final List<Produk> daftarProduk = [
     harga: 135000,
     stok: 15,
     gambar: 'assets/images/tas_purun.png',
-    deskripsi: 'Tas jinjing anyaman tumbuhan purun rawa khas Hulu Sungai dengan aksen saku kain sasirangan dan pegangan kulit.',
+    deskripsi:
+        'Tas jinjing anyaman tumbuhan purun rawa khas Hulu Sungai dengan aksen saku kain sasirangan dan pegangan kulit.',
   ),
   Produk(
     id: 'KB03',
@@ -53,7 +55,8 @@ final List<Produk> daftarProduk = [
     harga: 95000,
     stok: 20,
     gambar: 'assets/images/syal_sasirangan.png',
-    deskripsi: 'Selendang syal sasirangan khas Banjarmasin bernuansa hijau zamrud dan emas, ringan dan nyaman dipakai sehari-hari.',
+    deskripsi:
+        'Selendang syal sasirangan khas Banjarmasin bernuansa hijau zamrud dan emas, ringan dan nyaman dipakai sehari-hari.',
   ),
   Produk(
     id: 'KB04',
@@ -62,7 +65,8 @@ final List<Produk> daftarProduk = [
     harga: 165000,
     stok: 8,
     gambar: 'assets/images/kopiah_jangang.png',
-    deskripsi: 'Peci tradisional khas Margasari, Tapin yang dianyam rapi secara manual dari serat akar tumbuhan jangang alami.',
+    deskripsi:
+        'Peci tradisional khas Margasari, Tapin yang dianyam rapi secara manual dari serat akar tumbuhan jangang alami.',
   ),
   Produk(
     id: 'KB05',
@@ -71,7 +75,8 @@ final List<Produk> daftarProduk = [
     harga: 185000,
     stok: 12,
     gambar: 'assets/images/bros_martapura.png',
-    deskripsi: 'Bros ukiran perak khas pengrajin Martapura berhiaskan permata batu kecubung ungu asli Kalimantan Selatan.',
+    deskripsi:
+        'Bros ukiran perak khas pengrajin Martapura berhiaskan permata batu kecubung ungu asli Kalimantan Selatan.',
   ),
   Produk(
     id: 'KB06',
@@ -80,6 +85,7 @@ final List<Produk> daftarProduk = [
     harga: 75000,
     stok: 18,
     gambar: 'assets/images/dompet_purun.png',
-    deskripsi: 'Dompet tangan anyaman purun berpadu list kain sasirangan dan kancing kayu, cocok untuk suvenir.',
+    deskripsi:
+        'Dompet tangan anyaman purun berpadu list kain sasirangan dan kancing kayu, cocok untuk suvenir.',
   ),
 ];

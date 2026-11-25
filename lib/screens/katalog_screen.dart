@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/produk_model.dart';
+import '../models/user_model.dart';
 import 'keranjang_screen.dart';
+import 'login_screen.dart';
+import 'riwayat_screen.dart';
 import 'tentang_screen.dart';
 
 class HalamanKatalog extends StatefulWidget {
@@ -204,20 +207,33 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
         backgroundColor: const Color(0xFF064E3B),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Kriya Borneo',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             Text(
-              'Galeri Sasirangan & Kerajinan Kalsel',
-              style: TextStyle(fontSize: 11, color: Colors.white70),
+              'Halo, ${currentUser?.nama ?? 'Pelanggan'}',
+              style: const TextStyle(fontSize: 11, color: Colors.white70),
             ),
           ],
         ),
-          actions: [
+        actions: [
+          if (currentUser?.role == 'admin')
+            IconButton(
+              icon: const Icon(Icons.history),
+              tooltip: 'Riwayat Transaksi & Omzet',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const HalamanRiwayat(),
+                  ),
+                );
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'Tentang UMKM & Tim',
@@ -230,47 +246,55 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
               );
             },
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.shopping_cart_outlined),
-                  tooltip: 'Keranjang Belanja',
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            HalamanKeranjang(keranjang: _keranjang),
-                      ),
-                    );
-                    setState(() {});
-                  },
-                ),
-                if (_totalItemKeranjang > 0)
-                  Positioned(
-                    right: 6,
-                    top: 6,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD4AF37),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '$_totalItemKeranjang',
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.shopping_cart_outlined),
+                tooltip: 'Keranjang Belanja',
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          HalamanKeranjang(keranjang: _keranjang),
+                    ),
+                  );
+                  setState(() {});
+                },
+              ),
+              if (_totalItemKeranjang > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFD4AF37),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$_totalItemKeranjang',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Keluar (Logout)',
+            onPressed: () {
+              currentUser = null;
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const HalamanLogin()),
+              );
+            },
           ),
         ],
       ),
@@ -312,7 +336,7 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: _daftarKategori.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final kategori = _daftarKategori[index];
                       final aktif = _kategoriTerpilih == kategori;
