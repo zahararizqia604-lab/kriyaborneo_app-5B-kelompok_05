@@ -4,6 +4,10 @@ class UserModel {
   final String password;
   final String role; // 'admin' atau 'pelanggan'
 
+  // ID produk yang difavoritkan pengguna ini.
+  // Tetap tersimpan selama aplikasi berjalan (tidak hilang saat logout).
+  final Set<String> favorit = {};
+
   UserModel({
     required this.nama,
     required this.username,
