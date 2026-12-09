@@ -762,15 +762,51 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
                 );
               },
             ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.local_shipping_outlined),
+                tooltip: 'Pesanan Saya & Lacak Paket',
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const HalamanPesananSaya(),
+                    ),
+                  );
+                  setState(() {});
+                },
+              ),
+              if (jumlahPesananAktif > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFD4AF37),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$jumlahPesananAktif',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'Tentang UMKM & Tim',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const HalamanTentang(),
-                ),
+                MaterialPageRoute(builder: (context) => const HalamanTentang()),
               );
             },
           ),
