@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/user_model.dart';
@@ -13,8 +14,11 @@ class HalamanLogin extends StatefulWidget {
 }
 
 class _HalamanLoginState extends State<HalamanLogin> {
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _usernameController =
+      TextEditingController();
+  final TextEditingController _passwordController =
+      TextEditingController();
+
   bool _sembunyikanPassword = true;
 
   @override
@@ -31,7 +35,9 @@ class _HalamanLoginState extends State<HalamanLogin> {
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Username dan password wajib diisi!'),
+          content: const Text(
+            'Username dan password wajib diisi!',
+          ),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -39,8 +45,10 @@ class _HalamanLoginState extends State<HalamanLogin> {
     }
 
     UserModel? userCocok;
+
     for (final user in daftarUser) {
-      if (user.username.toLowerCase() == username.toLowerCase() &&
+      if (user.username.toLowerCase() ==
+              username.toLowerCase() &&
           user.password == password) {
         userCocok = user;
         break;
@@ -50,7 +58,9 @@ class _HalamanLoginState extends State<HalamanLogin> {
     if (userCocok == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Username atau password salah!'),
+          content: const Text(
+            'Username atau password salah!',
+          ),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -62,12 +72,17 @@ class _HalamanLoginState extends State<HalamanLogin> {
     if (userCocok.role == 'admin') {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const HalamanAdminDashboard()),
+        MaterialPageRoute(
+          builder: (context) =>
+              const HalamanAdminDashboard(),
+        ),
       );
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const HalamanKatalog()),
+        MaterialPageRoute(
+          builder: (context) => const HalamanKatalog(),
+        ),
       );
     }
   }
@@ -80,37 +95,34 @@ class _HalamanLoginState extends State<HalamanLogin> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(
+              maxWidth: 420,
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF064E3B),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.storefront_rounded,
-                    size: 52,
-                    color: Color(0xFFD4AF37),
-                  ),
+                // LOGO BARU KRIYA BORNEO
+                Image.asset(
+                  'assets/images/logo_kriya_borneo.png',
+                  width: 230,
+                  height: 230,
+                  fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  'KRIYA BORNEO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    color: Color(0xFF064E3B),
-                  ),
-                ),
+
+                const SizedBox(height: 12),
+
                 const Text(
                   'Silakan masuk sebagai Admin atau Pelanggan',
-                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
                 ),
+
                 const SizedBox(height: 24),
+
+                // CARD LOGIN
                 Card(
                   color: Colors.white,
                   elevation: 3,
@@ -120,25 +132,33 @@ class _HalamanLoginState extends State<HalamanLogin> {
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.stretch,
                       children: [
                         TextField(
                           controller: _usernameController,
                           decoration: InputDecoration(
                             labelText: 'Username',
-                            prefixIcon: const Icon(Icons.person_outline),
+                            prefixIcon: const Icon(
+                              Icons.person_outline,
+                            ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius:
+                                  BorderRadius.circular(12),
                             ),
                           ),
                         ),
+
                         const SizedBox(height: 14),
+
                         TextField(
                           controller: _passwordController,
                           obscureText: _sembunyikanPassword,
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                            ),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _sembunyikanPassword
@@ -147,25 +167,31 @@ class _HalamanLoginState extends State<HalamanLogin> {
                               ),
                               onPressed: () {
                                 setState(() {
-                                  _sembunyikanPassword = !_sembunyikanPassword;
+                                  _sembunyikanPassword =
+                                      !_sembunyikanPassword;
                                 });
                               },
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius:
+                                  BorderRadius.circular(12),
                             ),
                           ),
                         ),
+
                         const SizedBox(height: 20),
+
                         SizedBox(
                           height: 48,
                           child: ElevatedButton(
                             onPressed: _prosesLogin,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF064E3B),
+                              backgroundColor:
+                                  const Color(0xFF064E3B),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius:
+                                    BorderRadius.circular(12),
                               ),
                             ),
                             child: const Text(
@@ -177,11 +203,16 @@ class _HalamanLoginState extends State<HalamanLogin> {
                             ),
                           ),
                         ),
+
                         const SizedBox(height: 12),
+
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment:
+                              MainAxisAlignment.center,
                           children: [
-                            const Text('Belum punya akun? '),
+                            const Text(
+                              'Belum punya akun? ',
+                            ),
                             TextButton(
                               onPressed: () {
                                 Navigator.push(
@@ -206,14 +237,19 @@ class _HalamanLoginState extends State<HalamanLogin> {
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 16),
+
+                // AKUN DEMO PENGUJIAN
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF064E3B).withValues(alpha: 0.08),
+                    color: const Color(0xFF064E3B)
+                        .withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFF064E3B).withValues(alpha: 0.2),
+                      color: const Color(0xFF064E3B)
+                          .withValues(alpha: 0.2),
                     ),
                   ),
                   child: const Column(
@@ -228,9 +264,12 @@ class _HalamanLoginState extends State<HalamanLogin> {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Admin: admin / admin123\nPelanggan: pelanggan / 123456',
+                        'Admin: admin / admin123\n'
+                        'Pelanggan: pelanggan / 123456',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
