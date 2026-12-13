@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'screens/splash_screen.dart';
@@ -14,10 +15,20 @@ class KriyaBorneoApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Kriya Borneo',
+
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF064E3B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF174B2A),
+          primary: const Color(0xFF174B2A),
+          secondary: const Color(0xFFC5A34A),
+          surface: const Color(0xFFFFFEFA),
+        ),
+
+        scaffoldBackgroundColor: const Color(0xFFFFFEFA),
+
         useMaterial3: true,
       ),
+
       home: const SplashScreen(),
     );
   }
