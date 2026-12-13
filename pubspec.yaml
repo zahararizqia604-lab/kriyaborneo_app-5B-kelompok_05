@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  google_fonts: ^9.0.0
 
 dev_dependencies:
   flutter_test:
@@ -21,4 +22,4 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
+    - assets/images/    

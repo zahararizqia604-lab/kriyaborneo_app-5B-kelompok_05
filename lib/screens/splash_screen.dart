@@ -1,6 +1,8 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'login_screen.dart';
 
@@ -15,12 +17,15 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
     // Pindah otomatis ke halaman login setelah 3 detik
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HalamanLogin()),
+          MaterialPageRoute(
+            builder: (context) => const HalamanLogin(),
+          ),
         );
       }
     });
@@ -49,23 +54,33 @@ class _SplashScreenState extends State<SplashScreen> {
                   );
                 },
               ),
+
               const SizedBox(height: 24),
-              const Text(
+
+              // Nama brand dengan font Cinzel
+              Text(
                 'KRIYA BORNEO',
-                style: TextStyle(
+                style: GoogleFonts.cinzel(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2.5,
-                  color: Color(0xFFD4AF37),
+                  color: const Color(0xFFD4AF37),
                 ),
               ),
+
               const SizedBox(height: 8),
+
               const Text(
                 'Galeri Kriya & Sasirangan Khas Kalsel',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.white70),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.white70,
+                ),
               ),
+
               const SizedBox(height: 36),
+
               const SizedBox(
                 width: 28,
                 height: 28,
