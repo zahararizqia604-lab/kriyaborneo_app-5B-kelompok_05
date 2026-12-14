@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/produk_model.dart';
@@ -543,10 +545,13 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
   Widget _kartuProduk(Produk produk) {
     final habis = produk.stok <= 0;
 
-    return Card(
-      elevation: 2,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    return _KartuProdukMengambang(
+      key: ValueKey(produk.id),
+      phase: (produk.id.hashCode.abs() % 100) / 100,
+      child: Card(
+      elevation: 3,
+      color: const Color(0xFFFFFDF7),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _tampilkanDetailProduk(produk),
@@ -670,6 +675,7 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -717,21 +723,42 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
     final bool isAdmin = currentUser?.role == 'admin';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF3F0E6),
       appBar: AppBar(
         backgroundColor: _hijau,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        flexibleSpace: const _AnimatedKriyaHeaderBackground(),
+        title: Row(
           children: [
-            const Text(
-              'Kriya Borneo',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            Container(
+              width: 46,
+              height: 46,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _emas.withValues(alpha: 0.8), width: 1.2),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 14, offset: const Offset(0, 5)),
+                ],
+              ),
+              child: Image.asset(
+                'assets/images/logo_kriya_borneo.png',
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Icon(Icons.eco, color: _hijau, size: 28),
+              ),
             ),
-            Text(
-              'Halo, ${currentUser?.nama ?? 'Pelanggan'}',
-              style: const TextStyle(fontSize: 11, color: Colors.white70),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Kriya Borneo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19, letterSpacing: 0.2)),
+                Text('Halo, ${currentUser?.nama ?? 'Pelanggan'}', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                const SizedBox(height: 2),
+                const Text('WARISAN • KREATIVITAS • BORNEO', style: TextStyle(fontSize: 8, letterSpacing: 1.35, color: Color(0xFFE8D49A), fontWeight: FontWeight.w600)),
+              ],
             ),
           ],
         ),
@@ -862,14 +889,27 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _LatarGaleriProduk()),
+          Positioned.fill(
+            child: _JejakAnginKursor(
+              child: Column(
         children: [
           // Bagian Pencarian, Filter Kategori, Urutkan & Filter Harga
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            decoration: const BoxDecoration(
-              color: _hijau,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF073F32), Color(0xFF08765A), Color(0xFF064E3B)],
+                stops: [0.0, 0.52, 1.0],
+              ),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+              boxShadow: [
+                BoxShadow(color: const Color(0xFF064E3B).withValues(alpha: 0.18), blurRadius: 20, offset: const Offset(0, 8)),
+              ],
             ),
             child: Column(
               children: [
@@ -1021,7 +1061,384 @@ class _HalamanKatalogState extends State<HalamanKatalog> {
                   ),
           ),
         ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+
+/// Animasi ini dipasang pada komponen kartu, bukan pada data produk.
+/// Karena itu setiap produk baru yang ditampilkan melalui _kartuProduk()
+/// otomatis mendapatkan animasi yang sama.
+class _KartuProdukMengambang extends StatefulWidget {
+  const _KartuProdukMengambang({
+    super.key,
+    required this.child,
+    required this.phase,
+  });
+
+  final Widget child;
+  final double phase;
+
+  @override
+  State<_KartuProdukMengambang> createState() => _KartuProdukMengambangState();
+}
+
+class _KartuProdukMengambangState extends State<_KartuProdukMengambang>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _isHovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4600),
+    )
+      ..value = widget.phase
+      ..repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _KartuProdukMengambang oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.phase != widget.phase) {
+      _controller.value = widget.phase;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) {
+          // Setiap kartu memiliki fase berbeda sehingga gerakannya tidak serempak.
+          final gelombang = math.sin(
+            (_controller.value * math.pi * 2) + (widget.phase * math.pi * 2),
+          );
+          final gerakY = _isHovered ? -5.0 : gelombang * 4.0;
+
+          return Transform.translate(
+            offset: Offset(0, gerakY),
+            child: AnimatedScale(
+              scale: _isHovered ? 1.025 : 1,
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF064E3B).withValues(
+                        alpha: _isHovered ? 0.18 : 0.07,
+                      ),
+                      blurRadius: _isHovered ? 20 : 10,
+                      spreadRadius: _isHovered ? 1 : 0,
+                      offset: Offset(0, _isHovered ? 9 : 4),
+                    ),
+                  ],
+                ),
+                child: child,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+/// Gradasi header bergerak perlahan agar bagian atas terasa hidup,
+/// tetapi tetap tenang dan elegan.
+class _AnimatedKriyaHeaderBackground extends StatefulWidget {
+  const _AnimatedKriyaHeaderBackground();
+
+  @override
+  State<_AnimatedKriyaHeaderBackground> createState() => _AnimatedKriyaHeaderBackgroundState();
+}
+
+class _AnimatedKriyaHeaderBackgroundState extends State<_AnimatedKriyaHeaderBackground>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = Curves.easeInOutSine.transform(_controller.value);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1 + t * 0.7, -1),
+              end: Alignment(1 - t * 0.7, 1),
+              colors: const [Color(0xFF063C30), Color(0xFF08765A), Color(0xFF0B5945), Color(0xFF063C30)],
+              stops: [0, 0.32 + t * 0.12, 0.72, 1],
+            ),
+          ),
+          child: CustomPaint(
+            painter: _HeaderOrnamenPainter(progress: t),
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeaderOrnamenPainter extends CustomPainter {
+  const _HeaderOrnamenPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()..color = const Color(0xFFD9BC70).withValues(alpha: 0.10)..style = PaintingStyle.stroke..strokeWidth = 1;
+    final glow = Paint()..color = const Color(0xFFE8D49A).withValues(alpha: 0.06)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
+    canvas.drawCircle(Offset(size.width * (0.78 + progress * 0.04), size.height * 0.05), 72, glow);
+    for (var i = 0; i < 5; i++) {
+      final x = size.width * (0.56 + i * 0.085) + math.sin(progress * math.pi * 2 + i) * 8;
+      final path = Path()
+        ..moveTo(x, size.height * 0.05)
+        ..quadraticBezierTo(x - 22, size.height * 0.48, x + 4, size.height * 0.96);
+      canvas.drawPath(path, gold);
+    }
+    final dot = Paint()..color = const Color(0xFFE8D49A).withValues(alpha: 0.30);
+    for (var i = 0; i < 14; i++) {
+      final x = (i * 97.0 + progress * 34) % (size.width + 10);
+      final y = 8 + (i * 19.0) % (size.height - 8);
+      canvas.drawCircle(Offset(x, y), i.isEven ? 1.3 : 0.8, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HeaderOrnamenPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
+/// Latar area katalog: gradasi hangat ivory-sage dengan ornamen garis
+/// terinspirasi motif anyaman, dibuat halus agar foto produk tetap menonjol.
+class _LatarGaleriProduk extends StatelessWidget {
+  const _LatarGaleriProduk();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFF5F1E5),
+            Color(0xFFEAF0E7),
+            Color(0xFFF8F5EC),
+            Color(0xFFE8EEE5),
+          ],
+          stops: [0, 0.38, 0.72, 1],
+        ),
+      ),
+      child: CustomPaint(
+        painter: _OrnamenGaleriPainter(),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _OrnamenGaleriPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 42);
+    glow.color = const Color(0xFFB7C8A5).withValues(alpha: 0.17);
+    canvas.drawCircle(Offset(size.width * 0.08, size.height * 0.18), 115, glow);
+    glow.color = const Color(0xFFD7BD79).withValues(alpha: 0.13);
+    canvas.drawCircle(Offset(size.width * 0.94, size.height * 0.68), 145, glow);
+
+    final motif = Paint()
+      ..color = const Color(0xFF52745A).withValues(alpha: 0.055)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    // Pola belah ketupat renggang, seperti detail anyaman yang sangat tipis.
+    const step = 42.0;
+    for (double y = 18; y < size.height + step; y += step) {
+      for (double x = 18; x < size.width + step; x += step) {
+        final path = Path()
+          ..moveTo(x, y - 7)
+          ..lineTo(x + 7, y)
+          ..lineTo(x, y + 7)
+          ..lineTo(x - 7, y)
+          ..close();
+        canvas.drawPath(path, motif);
+      }
+    }
+
+    final speck = Paint()..color = const Color(0xFFB79A54).withValues(alpha: 0.16);
+    for (var i = 0; i < 34; i++) {
+      final x = (i * 113.0 + 23) % (size.width + 1);
+      final y = (i * 71.0 + 31) % (size.height + 1);
+      canvas.drawCircle(Offset(x, y), i % 3 == 0 ? 1.4 : 0.8, speck);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrnamenGaleriPainter oldDelegate) => false;
+}
+
+/// Jejak angin benar-benar membaca pergerakan pointer. Saat mouse berhenti,
+/// garis dan partikel memudar lalu dibersihkan dengan sendirinya.
+class _JejakAnginKursor extends StatefulWidget {
+  const _JejakAnginKursor({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_JejakAnginKursor> createState() => _JejakAnginKursorState();
+}
+
+class _JejakAnginKursorState extends State<_JejakAnginKursor>
+    with SingleTickerProviderStateMixin {
+  final List<Offset> _points = [];
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    )..addListener(() {
+        if (mounted) setState(() {});
+      });
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(_points.clear);
+      }
+    });
+  }
+
+  void _ikutiKursor(PointerEvent event) {
+    final point = event.localPosition;
+    if (_points.isNotEmpty && (point - _points.last).distance < 2.5) return;
+    setState(() {
+      _points.add(point);
+      if (_points.length > 24) _points.removeAt(0);
+    });
+    // Setiap gerakan mouse memperpanjang umur jejak; berhenti bergerak = fade out.
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onHover: _ikutiKursor,
+      onExit: (_) {
+        if (_points.isNotEmpty) _controller.forward(from: 0);
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          widget.child,
+          IgnorePointer(
+            child: CustomPaint(
+              painter: _WindTrailPainter(
+                points: List<Offset>.of(_points),
+                fade: 1 - Curves.easeOut.transform(_controller.value),
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WindTrailPainter extends CustomPainter {
+  const _WindTrailPainter({required this.points, required this.fade});
+  final List<Offset> points;
+  final double fade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2 || fade <= 0) return;
+
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final a = points[i - 1];
+      final b = points[i];
+      final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+      path.quadraticBezierTo(a.dx, a.dy, mid.dx, mid.dy);
+    }
+
+    // Dua lapisan garis tipis memberi kesan aliran angin, bukan lingkaran glow.
+    final softLine = Paint()
+      ..color = const Color(0xFFD5B66B).withValues(alpha: 0.12 * fade)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawPath(path, softLine);
+
+    final line = Paint()
+      ..color = const Color(0xFFB89545).withValues(alpha: 0.58 * fade)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.25
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(path, line);
+
+    // Titik-titik kecil tertinggal di sepanjang jalur pointer.
+    for (var i = 0; i < points.length; i += 2) {
+      final progress = (i + 1) / points.length;
+      final alpha = progress * 0.62 * fade;
+      final radius = 0.7 + progress * 1.15;
+      final particle = Paint()
+        ..color = const Color(0xFFE0C477).withValues(alpha: alpha);
+      canvas.drawCircle(points[i], radius, particle);
+      if (i % 4 == 0) {
+        canvas.drawCircle(
+          points[i] + const Offset(3, -3),
+          0.65,
+          Paint()..color = Colors.white.withValues(alpha: alpha * 0.8),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WindTrailPainter oldDelegate) =>
+      oldDelegate.fade != fade || oldDelegate.points != points;
 }
