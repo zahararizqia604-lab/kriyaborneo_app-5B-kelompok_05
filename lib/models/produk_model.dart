@@ -88,4 +88,44 @@ final List<Produk> daftarProduk = [
     deskripsi:
         'Dompet tangan anyaman purun berpadu list kain sasirangan dan kancing kayu, cocok untuk suvenir.',
   ),
+  Produk(
+    id: 'KB07',
+    nama: 'Gelang Manik',
+    kategori: 'Aksesoris',
+    harga: 25000,
+    stok: 20,
+    gambar: 'assets/images/gelang_manik.png',
+    deskripsi:
+      'Gelang manik khas kalimantan dengan perpaduan warna yang cantik dan menarik. Cocok digunakan sebagai aksesori sehari-hari maupun pelengkap gaya etnik.',
+),
+Produk(
+  id: 'KB08',
+  nama: 'Sandal Anyaman',
+  kategori: 'Tas & Anyaman',
+  harga: 37000,
+  stok: 15,
+  gambar: 'assets/images/sandal_anyaman.png',
+  deskripsi:
+      'Sandal tradisional bernuansa etnik Kalimantan dengan alas bermotif anyaman dan hiasan ornamen manik-manik khas Dayak. Memadukan unsur budaya lokal dengan desain unik yang nyaman digunakan sehari-hari.',
+),
+Produk(
+  id: 'KB09',
+  nama: 'Pouch Sasirangan',
+  kategori: 'Fashion',
+  harga: 35000,
+  stok: 15,
+  gambar: 'assets/images/pouch_sasirangan.png',
+  deskripsi:
+      'Pouch berbahan kain sasirangan khas Kalimantan Selatan dengan motif tradisional yang unik dan perpaduan warna yang menarik. Cocok digunakan untuk menyimpan kosmetik, alat tulis, maupun perlengkapan pribadi sehari-hari.',
+),
+Produk(
+  id: 'KB10',
+  nama: 'Tempat Tisu Purun',
+  kategori: 'Tas & Anyaman',
+  harga: 25000,
+  stok: 15,
+  gambar: 'assets/images/tempat_tisu_purun.png',
+  deskripsi:
+      'Tempat tisu berbahan anyaman purun dengan desain tradisional khas Kalimantan. Dihiasi ornamen etnik yang unik dan menarik, cocok digunakan sebagai pelengkap dekorasi meja ruang tamu maupun ruang kerja.',
+),
 ];
